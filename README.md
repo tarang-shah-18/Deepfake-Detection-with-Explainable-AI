@@ -1,48 +1,43 @@
-# Authentix: Deepfake Detector
+# Authentix: Multi-Modal Deepfake Detector
 
-Authentix is a comprehensive deepfake detection platform developed during a 36-hour hackathon. It provides robust tools to identify manipulated media across 3 different domains: Images, Videos, and Audio.
+Multi-modal deepfake detection web platform built during a 36-hour national-level hackathon to analyze **Images**, **Videos**, and **Audio** clips through a unified Flask interface (`GET /`, `POST /detect`).
 
-## 🚀 Features
+## Features
 
-- **Image Deepfake Detection**: Uses MobileNetV2-based CNN to detect face swaps and GAN-generated images.
-- **Video Deepfake Detection**: Analyzes frame sequences to identify temporal inconsistencies and manipulation.
-- **Audio Deepfake Detection**: (NEW) Leverages Mel-spectrogram analysis (MFCC) and a custom CNN to distinguish real voices from AI-generated clones.
+- **Image Deepfake Detection (`predict_deepfake`):** Preprocesses uploaded images (`.png`, `.jpg`, `.jpeg`, `.webp`) with OpenCV Haar cascade face detection and classifies via a TensorFlow/Keras CNN (`model/deepfake_model.h5`).
+- **Video Deepfake Detection (`predict_video_deepfake`):** Extracts and evaluates frame sequences from `.mp4`, `.avi`, `.mov`, and `.mkv` uploads (`model/deepfake_video_model.h5` with image-model fallback).
+- **Audio Deepfake Detection (`predict_audio_deepfake`):** Extracts MFCC acoustic features using `librosa` and scores `.wav`, `.mp3`, `.ogg`, and `.flac` files with a custom CNN (`model/deepfake_audio_model.h5`; see [AUDIO_INTEGRATION_WALKTHROUGH.md](AUDIO_INTEGRATION_WALKTHROUGH.md)).
 
-## 🛠️ Technology Stack
+## Technology Stack
 
-- **Backend**: Flask (Python)
-- **Deep Learning**: TensorFlow / Keras
-- **Audio Processing**: Librosa, Soundfile
-- **Computer Vision**: OpenCV
-- **Frontend**: HTML5, CSS3, JavaScript (Cyberpunk themed)
+- **Backend:** Flask, Werkzeug (`100 MB` upload limit, filename sanitization, automatic temp cleanup)
+- **Deep Learning & Audio/Vision:** TensorFlow / Keras, OpenCV (`cv2`), Librosa, SoundFile, NumPy
+- **Frontend:** HTML5, CSS3, JavaScript (`templates/index.html`, `templates/result.html`)
 
-## 📁 Repository Structure
+## Repository Structure
 
-- `app.py`: Main Flask server.
-- `predict.py`: Core inference logic for all detection types.
-- `preprocess.py`: Data transformation and feature extraction (Images, Video frames, Audio MFCCs).
-- `train_audio_model.py`: Training script for the audio detection model.
-- `model/`: Pre-trained model weights.
-- `templates/`: UI components.
-- `uploads/`: Temporary directory for analysis files.
+```text
+Deepfake-Detection-with-Explainable-AI/
+├── app.py                           # Flask entry point (/ and /detect routes)
+├── predict.py                       # Image, video, and audio model inference
+├── preprocess.py                    # Face extraction, video framing, MFCC audio features
+├── train_audio_model.py             # MFCC + CNN audio deepfake training script
+├── verify_audio.py                  # Automated audio inference verification script
+├── AUDIO_INTEGRATION_WALKTHROUGH.md # Audio integration walkthrough notes
+├── model/                           # Saved .h5 model weights
+├── dataset/ & dataset_video/        # Sample assets
+├── templates/                       # Upload and result views
+└── requirements.txt
+```
 
-## 🧪 Integration Details
+## Getting Started
 
-For a detailed walkthrough of the recent Audio Detection integration, please refer to:
-[AUDIO_INTEGRATION_WALKTHROUGH.md](AUDIO_INTEGRATION_WALKTHROUGH.md)
-
-## 🏗️ Getting Started
-
-1. **Install Dependencies**:
+1. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
-2. **Run the Application**:
+2. **Run the application:**
    ```bash
    python app.py
    ```
-3. **Access the UI**:
-   Navigate to `http://127.0.0.1:5000` in your browser.
-
----
-*Created for National Level Hackathon 2026*
+3. **Open the web UI:** Visit `http://127.0.0.1:5000` in your browser and upload an image, video, or audio file.
